@@ -1,0 +1,8 @@
+.env
+*.log
+.cache/
+node_modules/
+__pycache__/
+upstream.yml
+.local/
+*.pyc

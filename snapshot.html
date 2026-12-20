@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zuse • Evaluation explorer</title>
+<style>
+*{box-sizing:border-box}body{--ink:#172a32;--faded:#51656f;--line:#dae3e5;background:#f3f6f6;color:var(--ink);font:14px/1.45 "Segoe UI",sans-serif;margin:0}main,header>div{max-width:1190px;margin:auto;padding:0 32px}header{background:#132d35;color:white}header>div,.row,nav,.stats,footer,.legend,.filters{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header>div{min-height:64px;justify-content:space-between}strong{font-weight:650}header b{font-size:19px;letter-spacing:-.6px}header span{font-size:13px;color:#bfd5d8;margin-left:12px}header a{color:#dbf5f0;text-decoration:none;font-size:13px}a:hover{text-decoration:underline}a{color:#046958}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px;font-weight:650}h2{font-size:18px;letter-spacing:-.3px}.row,footer{justify-content:space-between}main>.row{margin:28px 0 20px}.muted,small,footer{color:var(--faded)}small{font-size:12px}button,select,input{font:inherit;background:white;color:inherit;border:1px solid #cad8da;border-radius:7px;padding:7px 11px}button,select{cursor:pointer}button:hover{background:#e8f4f1}section,.stats{background:white;border:1px solid var(--line);border-radius:12px;margin-bottom:18px;padding:22px 24px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0}.stats div{padding-left:22px;border-left:1px solid var(--line)}.stats div:first-child{padding-left:0;border:0}.stats b{font-size:27px;font-weight:600;display:block;letter-spacing:-.8px}.stats span,.legend,.filters{color:var(--faded);font-size:13px}.legend span:before{content:"";display:inline-block;margin-right:6px;width:10px;height:10px;border-radius:3px;background:var(--c)}.maprow{display:grid;grid-template-columns:140px 1fr 70px;gap:16px;align-items:center;margin-top:16px;font-weight:600}.maprow>div{display:grid;grid-template-columns:repeat(30,1fr);gap:4px}.maprow>b{text-align:right;font-size:13px}.cell{background:var(--c);height:26px;min-width:0;padding:0;border:0;border-radius:4px}.cell:hover,.cell:focus-visible{background:var(--c);outline:2px solid var(--ink);outline-offset:1px}.cell.dim{opacity:.16}.legend{gap:14px}#hint{margin-top:16px;display:block;min-height:18px}.filters{gap:8px}#find{width:170px}.scroll{overflow:auto;max-height:465px;margin:14px -24px 0}table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}td,th{padding:11px 12px;border-bottom:1px solid #e8eeef}td:first-child,th:first-child{padding-left:24px}td:last-child,th:last-child{padding-right:24px}td:nth-child(-n+3),th:nth-child(-n+3){text-align:left}th{color:var(--faded);font-size:12px;font-weight:600;position:sticky;top:0;background:#f4f7f8}td button{padding:0;background:transparent;border:none;font-weight:600;color:#085e59}td button:hover{text-decoration:underline;background:none}tr:hover{background:#f8fbfb}.badge{padding:4px 8px;border-radius:6px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--c) 12%,white);color:color-mix(in srgb,var(--c) 65%,black)}footer{font-size:12px;padding-bottom:24px}dialog{border:0;color:inherit;max-width:min(520px,95%);width:100%;border-radius:15px;padding:24px}dialog::backdrop{background:#10293273}article{padding-top:15px;border-top:1px solid var(--line);margin-top:18px}article p{margin:10px 0}article small{display:block;margin-bottom:10px}.stats,td{font-variant-numeric:tabular-nums}#detailTitle{overflow-wrap:anywhere}#caption{margin:14px 0 0}
+@media(max-width:850px){main,header>div{padding:0 14px}header>div{padding-block:14px}.stats{grid-template-columns:1fr 1fr;gap:14px}.stats div{padding:0;border:0}section,.stats{padding:16px}.scroll{margin-inline:-16px}.maprow{grid-template-columns:1fr auto;gap:7px}.maprow>div{grid-row:2;grid-column:1/-1;gap:3px}.cell{height:20px}.filters input{max-width:100%}nav{gap:10px}h1{font-size:26px}}
+</style></head><body>
+<header><div><div><b>zuse</b><span>Eval explorer</span></div><nav id="links" aria-label="Local Langfuse dashboards"></nav></div></header>
+<main>
+<div class="row"><div><h1>Evaluation overview</h1><p class="muted">Nemotron 3.5 Super VL 120B · zuse-core-v8 · 17–19 Dec 2026</p></div><label>Results &nbsp;<select id="mode"><option value="current">Latest per task</option><option value="original">Original run</option><option value="rerun">Reruns only</option></select></label></div>
+<div class="stats" id="stats"></div>
+<section><div class="row"><h2>Benchmark results</h2><div id="legend" class="legend"></div></div>
+<div id="map"></div><small id="hint" aria-live="polite"></small></section>
+<section><div class="row"><h2 id="tableTitle">Tasks</h2><div class="filters">
+<input id="find" aria-label="Find task" placeholder="Find a task…" type="search">
+<select id="bench" aria-label="Benchmark"><option value="">All benchmarks</option></select>
+<select id="outcome" aria-label="Outcome"><option value="">All outcomes</option><option>Unresolved</option></select>
+<select id="sort" aria-label="Sort"><option value="seconds">Longest first</option><option value="tokens">Most tokens</option><option value="limited">Most 429s</option><option value="errors">Most tool errors</option><option value="task">Task name</option></select>
+<button id="clear">Reset</button></div></div>
+<div class="scroll"><table><thead><tr><th>Task</th><th>Benchmark</th><th>Outcome</th><th>Agent time</th><th>Tokens</th><th>Requests</th><th>Tool errors</th><th>429s</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="caption" class="muted"></p></section>
+<footer><span>Local snapshot · 92 attempts · 30 HTTP 429 responses across all attempts</span><span>Langfuse links require the local stack and sign-in.</span></footer>
+</main>
+<dialog id="detail"><div class="row"><h2 id="detailTitle"></h2><form method="dialog"><button>Close</button></form></div><div id="history"></div></dialog>
+<script>
+const {attempts,links}=/*DATA*/;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US'),time=s=>s<60?s.toFixed(1)+'s':Math.floor(s/60)+'m '+Math.floor(s%60)+'s';
+const colors={'Passed':'#148676','Failed checks':'#d45140','Timeout':'#d59115','Verifier error':'#7761bf'};
+const labels=['Overview','Efficiency','Reliability','Failures'];
+$('links').innerHTML=links.map((l,i)=>'<a target="_blank" rel="noopener" href="'+l.url+'">'+labels[i]+' ↗</a>').join('');
+const groups=[...new Set(attempts.map(r=>r.bench))];
+groups.forEach(b=>$('bench').add(new Option(b,b)));
+Object.keys(colors).forEach(k=>$('outcome').add(new Option(k,k)));
+const badge=r=>'<span class="badge" style="--c:'+colors[r.status]+'">'+r.status+'</span>';
+function detail(r){
+ $('detailTitle').textContent=r.task;
+ $('history').innerHTML=attempts.filter(x=>x.key===r.key).reverse().map(x=>
+ '<article><div class="row"><strong>'+x.phase+(x.current?' · selected':' · superseded')+'</strong>'+badge(x)+'</div><p>'+
+ (x.issue||'Passed required checks.')+'</p><small>'+[x.checks?x.checks.passed+' / '+x.checks.total+' checks passed':'Checks unavailable',time(x.seconds)+' agent time',x.calls+' requests',x.limited+' rate limits',time(x.wait)+' limiter wait'].join(' · ')+'</small><small>'+fmt(x.input)+' input tokens ('+fmt(x.cached)+' cached) · '+fmt(x.output)+' output tokens · '+x.errors+' tool errors</small><small>'+x.run+'</small><a target="_blank" rel="noopener" href="http://127.0.0.1:3210/project/zuse-evals/traces/'+x.trace+'">View Langfuse trace ↗</a></article>').join('');
+ $('detail').showModal();
+}
+function render(){
+ const selected=attempts.filter(r=>$('mode').value==='current'?r.current:r.phase.toLowerCase()===$('mode').value);
+ const passed=selected.filter(r=>r.success).length, valid=selected.filter(r=>r.status!=='Verifier error').length;
+ const sum=k=>selected.reduce((a,r)=>a+r[k],0);
+ const stats=[['Resolution',(passed/selected.length*100).toFixed(1)+'%',passed+' / '+selected.length+' solved'],['Usable verifiers',valid+' / '+selected.length,(selected.length-valid)+' invalid'],['Tokens',(sum('tokens')/1e6).toFixed(2)+'M','Including cached input'],['Model requests',fmt(sum('calls')),'Including retries'],['HTTP 429s',sum('limited'),time(sum('wait'))+' limiter wait']];
+ $('stats').innerHTML=stats.map(([k,v,d])=>'<div><span>'+k+'</span><b>'+v+'</b><small>'+d+'</small></div>').join('');
+ $('legend').innerHTML=Object.entries(colors).map(([s,c])=>'<span style="--c:'+c+'">'+selected.filter(x=>x.status===s).length+' '+s+'</span>').join('');
+ const filtered=selected.filter(r=>(!$('bench').value||r.bench===$('bench').value)&&r.task.toLowerCase().includes($('find').value.trim().toLowerCase())&&(!$('outcome').value||($('outcome').value==='Unresolved'?!r.success:r.status===$('outcome').value)));
+ const key=$('sort').value;filtered.sort((a,b)=>key==='task'?a.task.localeCompare(b.task):b[key]-a[key]);
+ $('map').replaceChildren();
+ const hint='Each square is one task. Select a square or task name for verification details and attempt history.';
+ $('hint').textContent=hint;
+ for(const b of groups){
+  const items=selected.filter(x=>x.bench===b).sort((a,b)=>a.task.localeCompare(b.task,undefined,{numeric:true}));
+  if(!items.length)continue;
+  const line=document.createElement('div');line.className='maprow';line.innerHTML='<span>'+b+'</span><div></div><b>'+items.filter(x=>x.success).length+' / '+items.length+'</b>';
+  for(const r of items){
+   const c=document.createElement('button');c.className='cell'+(filtered.includes(r)?'':' dim');c.style.setProperty('--c',colors[r.status]);
+   c.title=r.task+' · '+r.status+' · '+time(r.seconds); c.setAttribute('aria-label',c.title);c.onfocus=c.onmouseenter=()=>$('hint').textContent=c.title;c.onblur=c.onmouseleave=()=>$('hint').textContent=hint;c.onclick=()=>detail(r);line.querySelector('div').append(c);
+  }
+  $('map').append(line);
+ }
+ $('tableTitle').textContent='Tasks · '+filtered.length;
+ $('rows').innerHTML=filtered.map(r=>'<tr><td><button>'+r.task+'</button></td><td>'+r.bench+'</td><td>'+badge(r)+'</td><td>'+time(r.seconds)+'</td><td>'+fmt(r.tokens)+(r.partial?'*':'')+'</td><td>'+r.calls+'</td><td>'+r.errors+'</td><td>'+r.limited+'</td></tr>').join('')||'<tr><td colspan="8">No matching tasks. Reset the filters to show all results.</td></tr>';
+ $('rows').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>detail(filtered[i]));
+ $('caption').textContent='Filters apply to the table. Resolution uses all planned tasks in the selected view.'+(selected.some(r=>r.partial)?' * The timeout includes only recorded usage.':'');
+}
+for(const k of ['mode','bench','outcome','find','sort'])$(k).oninput=render;
+$('clear').onclick=()=>{for(const k of ['bench','outcome','find'])$(k).value='';$('sort').value='seconds';render()};
+render();
+</script></body></html>
